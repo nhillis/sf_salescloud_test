@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Mass_Create_Opportunities</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Sales_Cloud_Home</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>Account</members>
+        <members>Opportunity</members>
+        <name>Settings</name>
+    </types>
+    <types>
+        <members>Sales_Cloud_User</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>62.0</version>
+</Package>

@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <description>Screen flow for mass creating multiple Opportunity records. Users enter details for each opportunity one at a time, optionally adding more, then all are saved together in a single DML operation.</description>
+    <interviewLabel>Mass Create Opportunities {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Mass Create Opportunities</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>Flow</processType>
+    <runInMode>DefaultMode</runInMode>
+    <status>Active</status>
+
+    <!-- Dynamic choice set: pulls StageName picklist values from the org at runtime -->
+    <dynamicChoiceSets>
+        <name>OppStageNames</name>
+        <dataType>Picklist</dataType>
+        <object>Opportunity</object>
+        <picklistField>StageName</picklistField>
+    </dynamicChoiceSets>
+
+    <!-- Collection of Opportunity records to bulk-insert -->
+    <variables>
+        <name>varOppCollection</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Opportunity</objectType>
+    </variables>
+
+    <!-- Staging variable for the current opportunity being entered -->
+    <variables>
+        <name>varCurrentOpp</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Opportunity</objectType>
+    </variables>
+
+    <!-- Stores the Account ID from the lookup component output -->
+    <variables>
+        <name>varAccountId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+
+    <!-- Running count of opportunities added to the list -->
+    <variables>
+        <name>varOppCount</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+
+    <!-- Controls the "Add Another?" checkbox default value; reset to false before each loop -->
+    <variables>
+        <name>varAddAnother</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+
+    <!-- SCREEN: Enter Opportunity Details -->
+    <screens>
+        <name>scrEnterOpportunityDetails</name>
+        <label>New Opportunity</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>asgMapFieldsToOpp</targetReference>
+        </connector>
+        <fields>
+            <name>lblInstructions</name>
+            <fieldText>&lt;p&gt;&lt;strong&gt;Opportunity Information&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Fill in the details below and click &lt;em&gt;Add to List&lt;/em&gt;. Check &lt;em&gt;Add Another Opportunity?&lt;/em&gt; to queue more records, or leave it unchecked to save all at once.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>fldOppName</name>
+            <dataType>String</dataType>
+            <fieldText>Opportunity Name</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>fldAccountId</name>
+            <extensionName>flowruntime:lookup</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>fieldApiName</name>
+                <value><stringValue>AccountId</stringValue></value>
+            </inputParameters>
+            <inputParameters>
+                <name>label</name>
+                <value><stringValue>Account</stringValue></value>
+            </inputParameters>
+            <inputParameters>
+                <name>objectApiName</name>
+                <value><stringValue>Opportunity</stringValue></value>
+            </inputParameters>
+            <isRequired>false</isRequired>
+            <outputParameters>
+                <assignToReference>varAccountId</assignToReference>
+                <name>value</name>
+            </outputParameters>
+        </fields>
+        <fields>
+            <name>fldCloseDate</name>
+            <dataType>Date</dataType>
+            <fieldText>Close Date</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>fldStageName</name>
+            <choiceReferences>OppStageNames</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Stage</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>fldAmount</name>
+            <dataType>Currency</dataType>
+            <fieldText>Amount</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>fldType</name>
+            <dataType>String</dataType>
+            <fieldText>Type</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>fldLeadSource</name>
+            <dataType>String</dataType>
+            <fieldText>Lead Source</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>fldAddAnother</name>
+            <dataType>Boolean</dataType>
+            <defaultValue>
+                <elementReference>varAddAnother</elementReference>
+            </defaultValue>
+            <fieldText>Add Another Opportunity?</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <nextOrFinishButtonLabel>Add to List</nextOrFinishButtonLabel>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <!-- ASSIGNMENT: Map screen fields to varCurrentOpp -->
+    <assignments>
+        <name>asgMapFieldsToOpp</name>
+        <label>Map Screen Fields to Current Opportunity</label>
+        <locationX>176</locationX>
+        <locationY>290</locationY>
+        <assignmentItems>
+            <assignToReference>varCurrentOpp.Name</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>scrEnterOpportunityDetails.fldOppName</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOpp.AccountId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varAccountId</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOpp.CloseDate</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>scrEnterOpportunityDetails.fldCloseDate</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOpp.StageName</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>scrEnterOpportunityDetails.fldStageName</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOpp.Amount</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>scrEnterOpportunityDetails.fldAmount</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOpp.Type</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>scrEnterOpportunityDetails.fldType</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOpp.LeadSource</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>scrEnterOpportunityDetails.fldLeadSource</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varAddAnother</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>scrEnterOpportunityDetails.fldAddAnother</elementReference></value>
+        </assignmentItems>
+        <connector>
+            <targetReference>asgAddToCollection</targetReference>
+        </connector>
+    </assignments>
+
+    <!-- ASSIGNMENT: Add varCurrentOpp to collection, increment counter -->
+    <assignments>
+        <name>asgAddToCollection</name>
+        <label>Add Opportunity to Collection</label>
+        <locationX>176</locationX>
+        <locationY>446</locationY>
+        <assignmentItems>
+            <assignToReference>varOppCollection</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>varCurrentOpp</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varOppCount</assignToReference>
+            <operator>Add</operator>
+            <value><numberValue>1.0</numberValue></value>
+        </assignmentItems>
+        <connector>
+            <targetReference>decAddAnother</targetReference>
+        </connector>
+    </assignments>
+
+    <!-- DECISION: varAddAnother = true? -->
+    <decisions>
+        <name>decAddAnother</name>
+        <label>Add Another Opportunity?</label>
+        <locationX>176</locationX>
+        <locationY>602</locationY>
+        <defaultConnector>
+            <targetReference>recCreateOpportunities</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No - Save All</defaultConnectorLabel>
+        <rules>
+            <name>outcomeAddAnother</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varAddAnother</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>asgResetCheckbox</targetReference>
+            </connector>
+            <label>Yes - Add Another</label>
+        </rules>
+    </decisions>
+
+    <!-- ASSIGNMENT: Reset checkbox to false before looping back -->
+    <assignments>
+        <name>asgResetCheckbox</name>
+        <label>Reset Add Another Checkbox</label>
+        <locationX>396</locationX>
+        <locationY>602</locationY>
+        <assignmentItems>
+            <assignToReference>varAddAnother</assignToReference>
+            <operator>Assign</operator>
+            <value><booleanValue>false</booleanValue></value>
+        </assignmentItems>
+        <connector>
+            <targetReference>scrEnterOpportunityDetails</targetReference>
+        </connector>
+    </assignments>
+
+    <!-- RECORD CREATE: Bulk-insert all queued Opportunities in one DML call -->
+    <recordCreates>
+        <name>recCreateOpportunities</name>
+        <label>Create All Opportunities</label>
+        <locationX>176</locationX>
+        <locationY>758</locationY>
+        <inputReference>varOppCollection</inputReference>
+        <connector>
+            <targetReference>scrSuccess</targetReference>
+        </connector>
+    </recordCreates>
+
+    <!-- SCREEN: Success confirmation -->
+    <screens>
+        <name>scrSuccess</name>
+        <label>Opportunities Created</label>
+        <locationX>176</locationX>
+        <locationY>914</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>lblSuccessMessage</name>
+            <fieldText>&lt;p&gt;&lt;strong&gt;Success!&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;{!varOppCount} opportunit(ies) have been created and are now available in your Opportunities list.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <nextOrFinishButtonLabel>Done</nextOrFinishButtonLabel>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>scrEnterOpportunityDetails</targetReference>
+        </connector>
+    </start>
+
+</Flow>

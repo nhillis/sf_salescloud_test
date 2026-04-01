@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AccountSettings xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- Enables Account Teams - allows multiple users to be assigned to an Account
+         with different access levels (Read, Edit, etc.) -->
+    <enableAccountTeams>true</enableAccountTeams>
+</AccountSettings>

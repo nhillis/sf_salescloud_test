@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Sales Cloud Home Page - features a Mass Create Opportunities screen flow for quickly entering multiple opportunity records, alongside standard home components.</description>
+    <masterLabel>Sales Cloud Home</masterLabel>
+    <pageTemplate>home_default</pageTemplate>
+    <type>HomePage</type>
+
+    <!-- MAIN REGION: Primary content column -->
+    <flexiPageRegions>
+        <name>main</name>
+        <mode>AppDefault</mode>
+        <type>Region</type>
+        <itemInstances>
+            <componentInstance>
+                <componentName>flexipage:richText</componentName>
+                <componentInstanceProperties>
+                    <name>text</name>
+                    <value>&lt;div style=&quot;padding: 12px 0;&quot;&gt;&lt;h1 style=&quot;font-size:1.5em; font-weight:700; margin-bottom: 4px;&quot;&gt;Sales Cloud&lt;/h1&gt;&lt;p style=&quot;color: #5c5c5c;&quot;&gt;Manage accounts, opportunities, and your pipeline in one place.&lt;/p&gt;&lt;/div&gt;</value>
+                </componentInstanceProperties>
+            </componentInstance>
+            <componentInstance>
+                <componentName>flowruntime:flow</componentName>
+                <componentInstanceProperties>
+                    <name>flowApiName</name>
+                    <value>Mass_Create_Opportunities</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>inputVariables</name>
+                    <value>[]</value>
+                </componentInstanceProperties>
+            </componentInstance>
+        </itemInstances>
+    </flexiPageRegions>
+
+    <!-- SIDEBAR REGION: Contextual content -->
+    <flexiPageRegions>
+        <name>sidebar</name>
+        <mode>AppDefault</mode>
+        <type>Region</type>
+        <itemInstances>
+            <componentInstance>
+                <componentName>flexipage:richText</componentName>
+                <componentInstanceProperties>
+                    <name>text</name>
+                    <value>&lt;p style=&quot;font-weight: 700; margin-bottom: 6px;&quot;&gt;Quick Tips&lt;/p&gt;&lt;ul style=&quot;padding-left: 18px; color: #444;&quot;&gt;&lt;li&gt;Use &lt;strong&gt;Account Teams&lt;/strong&gt; to share account ownership across reps.&lt;/li&gt;&lt;li&gt;Use &lt;strong&gt;Opportunity Teams&lt;/strong&gt; to coordinate on complex deals.&lt;/li&gt;&lt;li&gt;Use &lt;strong&gt;Partners&lt;/strong&gt; on accounts and opportunities to track reseller and channel relationships.&lt;/li&gt;&lt;li&gt;Use the &lt;strong&gt;Mass Create&lt;/strong&gt; flow on the left to quickly log multiple opportunities at once.&lt;/li&gt;&lt;/ul&gt;</value>
+                </componentInstanceProperties>
+            </componentInstance>
+        </itemInstances>
+    </flexiPageRegions>
+
+</FlexiPage>
