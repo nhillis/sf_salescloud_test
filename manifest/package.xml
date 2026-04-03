@@ -17,5 +17,55 @@
         <members>Sales_Cloud_User</members>
         <name>PermissionSet</name>
     </types>
+    <!-- Agiloft Contract custom object and fields -->
+    <types>
+        <members>Agiloft_Contract__c</members>
+        <members>Agiloft_Contract__c.Account__c</members>
+        <members>Agiloft_Contract__c.Agiloft_Contract_Id__c</members>
+        <members>Agiloft_Contract__c.Agiloft_Sync_Error__c</members>
+        <members>Agiloft_Contract__c.Agiloft_Sync_Status__c</members>
+        <members>Agiloft_Contract__c.Contract_End_Date__c</members>
+        <members>Agiloft_Contract__c.Contract_Number__c</members>
+        <members>Agiloft_Contract__c.Contract_Owner_Name__c</members>
+        <members>Agiloft_Contract__c.Contract_Start_Date__c</members>
+        <members>Agiloft_Contract__c.Contract_Type__c</members>
+        <members>Agiloft_Contract__c.Contract_Value__c</members>
+        <members>Agiloft_Contract__c.Description__c</members>
+        <members>Agiloft_Contract__c.Notes__c</members>
+        <members>Agiloft_Contract__c.Renewal_Date__c</members>
+        <members>Agiloft_Contract__c.Status__c</members>
+        <name>CustomObject</name>
+    </types>
+    <!-- Agiloft Settings custom metadata type and default record -->
+    <types>
+        <members>Agiloft_Settings__mdt</members>
+        <members>Agiloft_Settings__mdt.KB_Name__c</members>
+        <members>Agiloft_Settings__mdt.Contract_Table_Name__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>Agiloft_Settings.Default</members>
+        <name>CustomMetadata</name>
+    </types>
+    <!-- Named credential and remote site for Agiloft API -->
+    <types>
+        <members>Agiloft_API</members>
+        <name>NamedCredential</name>
+    </types>
+    <types>
+        <members>Agiloft_Remote_Site</members>
+        <name>RemoteSiteSetting</name>
+    </types>
+    <!-- Apex classes and trigger -->
+    <types>
+        <members>AgiloftService</members>
+        <members>AgiloftContractSync</members>
+        <members>AgiloftServiceTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>AgiloftContractTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
     <version>62.0</version>
 </Package>
